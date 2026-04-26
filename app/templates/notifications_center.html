@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero page-hero">
+  <h2>Центр уведомлений</h2>
+  <p>Все напоминания в одном месте: по задачам и дедлайнам</p>
+</section>
+
+<section class="card">
+  {% if reminders|selectattr("sent")|list|length > 0 %}
+  <form action="/notifications/clear-read" method="post" class="inline-form" style="margin-bottom:10px;">
+    <button type="submit" class="btn-ghost">Удалить все прочитанные</button>
+  </form>
+  {% endif %}
+  <div class="task-list">
+    {% for r in reminders %}
+    <article class="task-item">
+      <div class="task-top">
+        <p class="task-title">Задача #{{ r.task_id }} · {{ r.channel }}</p>
+        <span class="pill {% if r.sent %}status-done{% else %}status-new{% endif %}">
+          {% if r.sent %}Отправлено{% else %}Ожидает{% endif %}
+        </span>
+      </div>
+      <p class="task-meta">{{ r.message }}</p>
+      <p class="task-meta">Запланировано: {{ r.scheduled_at }}{% if r.sent_at %} · Отправлено: {{ r.sent_at }}{% endif %}</p>
+      <div class="task-actions">
+        {% if r.deletable %}
+        <form action="/notifications/{{ r.id }}/delete" method="post">
+          <button type="submit" class="btn-ghost">Удалить</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔔</div>
+      <h4>Пока пусто</h4>
+      <p>Когда система создаст напоминания, они появятся здесь.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

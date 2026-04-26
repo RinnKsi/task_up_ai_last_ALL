@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell auth-split auth-split--register">
+  <aside class="auth-side auth-side--register" aria-label="Регистрация в TaskUP">
+    <div class="auth-side-body auth-register-side-body">
+      <h2 class="auth-register-side-heading">Учёба в одном окне</h2>
+      <p class="muted auth-register-side-lead">Задачи, напоминания и AI-подсказки — всё в одном кабинете.</p>
+      <div class="auth-register-side-visual" aria-hidden="true">
+        <img
+          class="auth-register-side-img"
+          src="/static/img/register-left.png"
+          alt=""
+          width="600"
+          height="400"
+          loading="lazy"
+          decoding="async"
+          onerror="this.onerror=null;this.src='/static/img/register-side.png';"
+        />
+      </div>
+    </div>
+    <p class="auth-register-aside-foot muted" style="margin:0;">Уже есть аккаунт? <a href="/login" style="color: var(--brand-600); font-weight: 700;">Войти</a></p>
+  </aside>
+  <div class="auth-form-wrap auth-form-wrap--split auth-register-form-wrap">
+    <div class="auth-card register-auth-card auth-card--login auth-card--register-solo">
+      <div class="auth-card--login-main">
+        <h2>Регистрация</h2>
+        <p class="auth-register-lead muted">Заполните данные и подтвердите email, чтобы активировать аккаунт.</p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p style="color: var(--success-ink);">{{ success }}</p>{% endif %}
+        <form action="/register" method="post">
+        <label class="settings-field"><span>ФИО</span><input type="text" name="full_name" required></label>
+        <div class="form-row">
+          <label class="settings-field"><span>Логин</span><input type="text" name="username" required autocomplete="username"></label>
+          <label class="settings-field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+        </div>
+        <label class="settings-field">
+          <span>Роль</span>
+          <select name="role" id="register-role" required>
+            <option value="student">Ученик</option>
+            <option value="parent">Родитель</option>
+            <option value="teacher">Учитель</option>
+          </select>
+        </label>
+        <div id="teacher-subjects-row" class="settings-field" style="display:none;">
+          <span>Предметы, которые преподаёте</span>
+          <p class="muted" style="margin: 0 0 var(--sp-2);">Отметьте хотя бы один предмет — так система лучше подстроит подсказки и отчёты.</p>
+          <div class="subject-check-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-2);">
+            {% for val, label in subject_choices|default([], true) %}
+            <label class="inline-check" style="display:flex; gap:8px; align-items:center; font-weight:500;">
+              <input type="checkbox" name="teacher_subjects" value="{{ val }}"> {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="settings-field"><span>Пароль</span><input type="password" name="password" required autocomplete="new-password"></label>
+          <label class="settings-field"><span>Повторите пароль</span><input type="password" name="password_confirm" required autocomplete="new-password"></label>
+        </div>
+        <button type="submit" class="btn" style="width: 100%; margin-top: var(--sp-3);">Создать аккаунт</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% if open_confirm_modal %}
+<dialog id="confirm-email-modal" style="max-width: 460px; border: 1px solid var(--border); border-radius: 14px; padding: 0; box-shadow: 0 24px 48px rgba(0,0,0,0.25);">
+  <div style="padding: 18px 18px 14px;">
+    <h3 style="margin:0 0 8px;">Регистрация прошла успешно</h3>
+    <p class="muted" style="margin:0 0 12px;">Подтвердите почту, чтобы завершить активацию аккаунта.</p>
+    <div class="task-actions" style="justify-content:flex-end;">
+      {% if verify_link %}
+      <a class="btn" href="{{ verify_link }}">Подтвердить почту</a>
+      {% endif %}
+      <button type="button" class="btn-secondary" id="confirm-email-close">Закрыть</button>
+    </div>
+  </div>
+</dialog>
+{% endif %}
+<script>
+(function () {
+  var sel = document.getElementById("register-role");
+  var rowTeacher = document.getElementById("teacher-subjects-row");
+  if (!sel) return;
+  function sync() {
+    if (rowTeacher) rowTeacher.style.display = sel.value === "teacher" ? "block" : "none";
+  }
+  sel.addEventListener("change", sync);
+  sync();
+
+  var modal = document.getElementById("confirm-email-modal");
+  var closeBtn = document.getElementById("confirm-email-close");
+  if (modal && typeof modal.showModal === "function") {
+    modal.showModal();
+    if (closeBtn) closeBtn.addEventListener("click", function () { modal.close(); });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+<!doctype html>
+{%- set prefs = current_user.preferences if current_user else None -%}
+{%- set theme_pref = prefs.theme if prefs and prefs.theme else "light" -%}
+{%- set a11y_on = prefs.accessibility_mode if prefs else False -%}
+{%- set big_buttons = prefs.ui_large_buttons if prefs and prefs.ui_large_buttons is defined else False -%}
+{%- set simplified = prefs.ui_simplified if prefs and prefs.ui_simplified is defined else False -%}
+<html lang="ru" data-server-theme="{{ theme_pref }}" data-theme="{{ theme_pref if theme_pref in ['light','dark'] else 'light' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <title>TaskUP AI — Умный трекер учебных задач</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js"></script>
+</head>
+<body class="{% if a11y_on %}a11y-big{% endif %}{% if big_buttons %} a11y-big{% endif %}{% if simplified %} ui-simplified{% endif %}{% if current_user and current_user.role.value == "teacher" %} role-teacher{% endif %}">
+  <div class="ambient-bg-root" aria-hidden="true"><canvas id="ambient-canvas"></canvas></div>
+  <header class="topbar">
+    <div class="container header-shell">
+      <a href="/" class="header-brand-link">
+        <img
+          class="header-logo"
+          src="/static/img/logo.png"
+          alt=""
+          width="64"
+          height="64"
+          loading="eager"
+          decoding="async"
+          onerror="this.onerror=null;this.src='/static/img/logo.svg'"
+        />
+        <div class="header-brand-text">
+          <span class="brand-title">TaskUP AI</span>
+          <span class="brand-subtitle">Учебный порядок для ученика, родителя и учителя</span>
+        </div>
+      </a>
+      <nav class="nav-cluster" aria-label="Основное меню">
+        <a href="/" class="nav-link">Главная</a>
+        {% if current_user %}
+          {% if current_user.role.value == "teacher" %}
+            <a href="/teacher" class="nav-link">Учитель</a>
+            <a href="/teacher/ratings" class="nav-link nav-link--short">Рейтинг</a>
+          {% elif current_user.role.value == "student" %}
+            <a href="/student/{{ current_user.id }}" class="nav-link">Ученик</a>
+          {% elif current_user.role.value == "parent" %}
+            <a href="/parent/{{ current_user.id }}" class="nav-link">Родитель</a>
+            <a href="/parent/{{ current_user.id }}/connect" class="nav-link">Мой ребёнок</a>
+          {% endif %}
+          <a href="/notifications" class="nav-link">Уведомления</a>
+          <a href="/profile/security" class="nav-link">Настройки</a>
+          <button type="button" id="theme-quick-toggle" class="theme-toggle" aria-label="Переключить тему">✦ Тема</button>
+          <form action="/logout" method="post" class="inline-form">
+            <button type="submit" class="btn-secondary">Выйти · {{ current_user.username }}</button>
+          </form>
+        {% else %}
+          <button type="button" id="theme-quick-toggle" class="theme-toggle" aria-label="Переключить тему">✦ Тема</button>
+          <a href="/login" class="btn btn-ghost">Вход</a>
+          <a href="/register" class="btn">Регистрация</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container layout">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
